@@ -47,16 +47,27 @@ export async function basePage(ctx) {
  * Descendants panel and tree. Always run, whether or not the panel is shown:
  * it is how a subtree sync discovers the OTUs below this one.
  *
- * @returns {Promise<number[]>} OTU ids of the children
+ * The panel links each synonym of this OTU to its own OTU page
+ * (DescendantsSynonymList.vue), a page apart from this one. The synonyms of
+ * the children are not returned: they are the children's, found when the
+ * children are synced.
+ *
+ * @returns {Promise<{ children: number[], synonyms: number[] }>} OTU ids of
+ *   the children, and of the synonyms of this OTU
  */
 export async function descendants(ctx) {
   const response = await ctx.get(`/otus/${ctx.otuId}/inventory/taxonomy.json`, {
     max_descendants_depth: 1
   })
 
-  if (!ok(response)) return []
+  if (!ok(response)) return { children: [], synonyms: [] }
 
-  return (response.data.descendants || []).map((d) => d.otu_id).filter(Boolean)
+  const { descendants = [], nomenclatural_synonyms_otu_id: synonyms = [] } = response.data
+
+  return {
+    children: descendants.map((d) => d.otu_id).filter(Boolean),
+    synonyms: (synonyms || []).filter(Boolean)
+  }
 }
 
 const serve = {

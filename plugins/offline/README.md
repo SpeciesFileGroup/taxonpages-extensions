@@ -216,7 +216,13 @@ included, its genus is not. `include_ancestors` adds the ancestors of every
 OTU in scope (the taxa of its breadcrumb), with any scope. Their pages show
 what TaxonWorks has for them, including children outside the scope. The pages
 of OTUs in scope are not filtered either: a species shows its worldwide
-distribution and specimens.
+distribution and specimens. Children outside the scope are listed in the
+descendants panel, but their pages, and their own children in the tree, are
+not available offline.
+
+With any scope, the OTUs of the synonyms of every OTU synced are synced too,
+without their subtrees: the descendants panel links each synonym to its page.
+So is the OTU of the valid name of an invalid one, which its page links to.
 
 The wizard counts what a filter matches as you paste it, with a few of the
 names.

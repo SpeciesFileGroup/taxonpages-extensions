@@ -208,11 +208,22 @@ export async function runSync({
   if (walkTree) config.roots.forEach((id) => enqueue(id, { walk: true }))
   else listedOtuIds.forEach((id) => enqueue(id))
 
-  /** Queue what an OTU leads to: its children when walking, its ancestors when asked. */
-  async function expand(ctx, otu) {
+  /**
+   * Queue what an OTU leads to: its children when walking; with any scope,
+   * the OTUs its page links to by name, those of its synonyms (descendants
+   * panel) and, for an invalid name, that of its valid name (TaxaInfo.vue);
+   * its ancestors when asked.
+   */
+  async function expand(ctx, otu, taxon) {
+    const { children, synonyms } = await descendants(ctx)
+
     if (walks.get(ctx.otuId)) {
-      for (const id of await descendants(ctx)) enqueue(id, { walk: true })
+      for (const id of children) enqueue(id, { walk: true })
     }
+
+    for (const id of synonyms) enqueue(id)
+
+    if (taxon?.is_valid === false && taxon.valid_name?.otu_id) enqueue(taxon.valid_name.otu_id)
 
     if (config.includeAncestors && otu) {
       for (const id of ancestorIds(otu)) enqueue(id)
@@ -224,8 +235,8 @@ export async function runSync({
 
     if (store.isOtuDone(otuId, run)) {
       progress.skipped += 1
-      const stored = await ctx.get(`/otus/${otuId}`, { extend: ['parents'] })
-      await expand(ctx, stored.data)
+      const { otu, taxon } = await basePage(ctx)
+      await expand(ctx, otu, taxon)
       return
     }
 
@@ -240,7 +251,7 @@ export async function runSync({
       if (!otu) throw new Error('OTU not found')
 
       // Before the panels: a failing panel must not cut off the subtree.
-      await expand(ctx, otu)
+      await expand(ctx, otu, taxon)
 
       const { parents, ...record } = otu
       store.putOtu(record, otuSearchText(record))

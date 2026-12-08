@@ -10,7 +10,8 @@ async function otu(ctx, binds) {
       per: b.per ?? 50,
       images: b.images ?? true,
       assertedDistribution: b.assertedDistribution ?? true,
-      citations: b.citations ?? true
+      citations: b.citations ?? true,
+      tags: b.tags ?? false
     })),
     JSON.stringify
   )
@@ -18,7 +19,7 @@ async function otu(ctx, binds) {
   await Promise.all(variants.map((variant) => biologicalAssociations(ctx, variant)))
 }
 
-async function biologicalAssociations(ctx, { per, images, assertedDistribution, citations }) {
+async function biologicalAssociations(ctx, { per, images, assertedDistribution, citations, tags }) {
   for (let page = 1; ; page += 1) {
     const response = await ctx.get('/biological_associations/basic', {
       'otu_query[coordinatify]': true,
@@ -45,6 +46,13 @@ async function biologicalAssociations(ctx, { per, images, assertedDistribution, 
         ? ctx.get('/asserted_distributions', {
             asserted_distribution_object_type: ['BiologicalAssociation'],
             asserted_distribution_object_id: baIds,
+            per: 200
+          })
+        : null,
+      tags
+        ? ctx.get('/tags', {
+            tag_object_type: ['BiologicalAssociation'],
+            tag_object_id: baIds,
             per: 200
           })
         : null,

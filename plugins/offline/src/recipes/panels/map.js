@@ -33,33 +33,40 @@ const DWC_PATHS = {
 
 async function otu(ctx, binds) {
   const { otuId, rankString } = ctx
-  const isSpeciesGroup = SPECIES_GROUPS.some((group) => rankString?.split('::').at(2) === group)
+  // An OTU without a rank (a combination, for one) is mapped as a species.
+  const isSpeciesGroup = !rankString || SPECIES_GROUPS.some((group) => rankString.split('::').at(2) === group)
   const withAbsences = binds.length === 0 || binds.some((b) => b.absences !== 'off')
+  // The shapes of an invalid name are those of its own OTU only, not those of
+  // the valid name and its other synonyms. The aggregate map is the same
+  // for both.
+  const shapeParams = ctx.taxon?.is_valid === false ? { coordinate_otus: false } : {}
 
-  /** @returns {Promise<object|null>} The shapes, when the map shows them */
-  async function presences() {
-    let needsAggregate = !isSpeciesGroup
-    let shapes = null
+  const absent = (params) =>
+    withAbsences ? ctx.get(`/otus/${otuId}/inventory/distribution_is_absent.geojson`, params) : null
 
+  /** @returns {Promise<Array<object|null>>} The shapes and the absences, when the map shows them */
+  async function load() {
     if (isSpeciesGroup) {
-      shapes = await ctx.get(`/otus/${otuId}/inventory/distribution.geojson`)
+      const shapes = await ctx.get(`/otus/${otuId}/inventory/distribution.geojson`, shapeParams)
+
+      if (ok(shapes)) {
+        if (shapes.data?.request_too_large) return [null, null]
+        return [shapes.data, await absent(shapeParams)]
+      }
       // The panel falls back to the aggregate map when the shapes fail.
-      if (!ok(shapes)) needsAggregate = true
     }
 
-    if (needsAggregate) {
-      const aggregate = await ctx.get(`/otus/${otuId}/inventory/distribution.json`)
-      const cachedMapId = ok(aggregate) ? aggregate.data?.cached_map?.id : null
-      if (cachedMapId) await ctx.get(`/cached_maps/${cachedMapId}`)
-    }
+    const [aggregate, absences] = await Promise.all([
+      ctx.get(`/otus/${otuId}/inventory/distribution.json`),
+      absent({})
+    ])
+    const cachedMapId = ok(aggregate) ? aggregate.data?.cached_map?.id : null
+    if (cachedMapId) await ctx.get(`/cached_maps/${cachedMapId}`)
 
-    return ok(shapes) ? shapes.data : null
+    return [null, absences]
   }
 
-  const [shapes, absences] = await Promise.all([
-    presences(),
-    withAbsences ? ctx.get(`/otus/${otuId}/inventory/distribution_is_absent.geojson`) : null
-  ])
+  const [shapes, absences] = await load()
 
   if (ctx.includes('map:dwc')) {
     await pointDetails({ ...ctx, ...ctx.forDataset('map:dwc') }, [shapes, ok(absences) ? absences.data : null])

@@ -10,11 +10,15 @@ async function otu(ctx, binds) {
   // never set); the client passes the configured one. Both are requested.
   const sortOrders = uniqueBy([undefined, ...binds.map((b) => b.sort_order)], JSON.stringify)
 
+  // The page of an invalid name shows the images of its own OTU only, not
+  // those of the valid name and its other synonyms.
+  const otuScope = ctx.taxon?.is_valid === false ? ['all'] : ['all', 'coordinate_otus']
+
   await Promise.all(
     sortOrders.map((sortOrder) =>
       ctx.get(`/otus/${ctx.otuId}/inventory/images.json`, {
         extend: ['depictions', 'attribution', 'source', 'citations'],
-        otu_scope: ['all', 'coordinate_otus'],
+        otu_scope: otuScope,
         sort_order: sortOrder
       })
     )

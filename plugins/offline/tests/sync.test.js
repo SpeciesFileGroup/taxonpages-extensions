@@ -126,6 +126,100 @@ describe('runSync', () => {
     expect(store.searchOtus('"taxon"*', 10)).toHaveLength(3)
   })
 
+  it('syncs the OTU pages the synonyms link to, without walking their subtrees', async () => {
+    // 1 has synonym 4 (and one without OTU); 2, synonym 5; 4 lists child 6.
+    const withSynonyms = (key) => {
+      if (key === 'otus/1/inventory/taxonomy.json?max_descendants_depth=1') {
+        return { data: { nomenclatural_synonyms_otu_id: [4, null], descendants: [{ otu_id: 2 }, { otu_id: 3 }] } }
+      }
+      if (key === 'otus/2/inventory/taxonomy.json?max_descendants_depth=1') {
+        return { data: { nomenclatural_synonyms_otu_id: [5], descendants: [] } }
+      }
+      if (key === 'otus/4/inventory/taxonomy.json?max_descendants_depth=1') {
+        return { data: { descendants: [{ otu_id: 6 }] } }
+      }
+      return tree(key)
+    }
+    const { fetch, calls } = fakeFetch(withSynonyms)
+
+    const result = await sync(tempStore(), fetch)
+
+    const pages = calls.filter((c) => /^otus\/\d+\?extend\[\]=parents$/.test(c)).map((c) => Number(c.match(/\d+/)[0]))
+    expect([...new Set(pages)].sort()).toEqual([1, 2, 3, 4, 5])
+    expect(result).toMatchObject({ done: 5, failed: 0 })
+  })
+
+  it('requests the page of an invalid name as the site does, and syncs the page of its valid name', async () => {
+    // 2 is an invalid name, valid name on OTU 7; 3 has no rank.
+    const withInvalid = (key) => {
+      if (key === 'taxon_names/20') return { data: { id: 20, is_valid: false, rank_string: SPECIES } }
+      if (key === 'taxon_names/20/inventory/summary?extend[]=type_taxon_name_relationship') {
+        return { data: { valid_name: { id: 70, otu_id: 7 } } }
+      }
+      if (key === 'taxon_names/30') return { data: { id: 30, is_valid: true } }
+      return tree(key)
+    }
+    const { fetch, calls } = fakeFetch(withInvalid)
+
+    const result = await sync(tempStore(), fetch)
+
+    expect(result).toMatchObject({ done: 4, failed: 0 })
+    expect(calls).toContain('otus/7?extend[]=parents')
+
+    // Invalid name: its own OTU only.
+    const images = (id) => calls.filter((c) => c.startsWith(`otus/${id}/inventory/images.json`))
+    expect(images(2)).toHaveLength(2)
+    expect(images(2).every((c) => c.includes('otu_scope[]=all') && !c.includes('coordinate_otus'))).toBe(true)
+    expect(images(7)).toHaveLength(2)
+    expect(images(7).every((c) => c.includes('otu_scope[]=coordinate_otus'))).toBe(true)
+    expect(calls).toContain('otus/2/inventory/distribution.geojson?coordinate_otus=false')
+    expect(calls).toContain('otus/2/inventory/distribution_is_absent.geojson?coordinate_otus=false')
+    expect(calls).not.toContain('otus/2/inventory/distribution.geojson')
+
+    // Valid name: with its coordinate OTUs.
+    expect(calls).toContain('otus/7/inventory/distribution.geojson')
+    expect(calls).toContain('otus/7/inventory/distribution_is_absent.geojson')
+
+    // No rank: mapped as a species, not as an aggregate.
+    expect(calls).toContain('otus/3/inventory/distribution.geojson')
+    expect(calls).not.toContain('otus/3/inventory/distribution.json')
+  })
+
+  it('maps the absences of the aggregate map with the coordinate OTUs, when the shapes fail', async () => {
+    const { fetch, calls } = fakeFetch((key) => {
+      if (key === 'taxon_names/20') return { data: { id: 20, is_valid: false, rank_string: SPECIES } }
+      if (key === 'otus/2/inventory/distribution.geojson?coordinate_otus=false') return { status: 404, data: {} }
+      return tree(key)
+    })
+
+    await sync(tempStore(), fetch)
+
+    expect(calls).toContain('otus/2/inventory/distribution.json')
+    expect(calls).toContain('otus/2/inventory/distribution_is_absent.geojson')
+    expect(calls).not.toContain('otus/2/inventory/distribution_is_absent.geojson?coordinate_otus=false')
+  })
+
+  it('requests the tags of the biological associations where the panel shows them', async () => {
+    const site = {
+      ...configuration,
+      taxa_page: {
+        overview: { panels: [[[{ id: 'panel:biological-associations', bind: { tags: true } }]]] },
+        other: { panels: [[['panel:biological-associations']]] }
+      }
+    }
+    const { fetch, calls } = fakeFetch((key) =>
+      key.startsWith('biological_associations/basic?') && key.includes('otu_id][]=1&')
+        ? { data: [{ id: 41 }, { id: 42 }], headers: { 'pagination-total-pages': '1' } }
+        : tree(key)
+    )
+
+    await sync(tempStore(), fetch, { site })
+
+    expect(calls).toContain('tags?tag_object_type[]=BiologicalAssociation&tag_object_id[]=41&tag_object_id[]=42&per=200')
+    // Without `tags` in its bind, the panel does not request them.
+    expect(calls.filter((c) => c.startsWith('tags?') && c.includes('tag_object_id[]=41'))).toHaveLength(1)
+  })
+
   it('resumes an interrupted run without fetching again', async () => {
     const store = tempStore()
     const first = fakeFetch(tree)
@@ -727,6 +821,19 @@ describe('list scope', () => {
     expect(listing(calls)).toBe('otus?geo_shape_id[]=5&geo_shape_type[]=GeographicArea&geo_mode=false&per=500&page=1')
     expect(pages(calls)).toEqual([2])
     expect(result).toMatchObject({ done: 1, failed: 0 })
+  })
+
+  it('adds the OTUs of the synonyms of every OTU in scope', async () => {
+    const { fetch, calls } = fakeFetch((key) =>
+      key === 'otus/2/inventory/taxonomy.json?max_descendants_depth=1'
+        ? { data: { nomenclatural_synonyms_otu_id: [5], descendants: [] } }
+        : tree(key)
+    )
+
+    const result = await sync(tempStore(), fetch, { roots: [], offline: { otu_filter: area } })
+
+    expect(pages(calls)).toEqual([2, 5])
+    expect(result).toMatchObject({ done: 2, failed: 0 })
   })
 
   it('limits a filter to the subtrees of the roots', async () => {
