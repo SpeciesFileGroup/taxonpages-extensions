@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import yaml from 'js-yaml'
+import * as yaml from 'js-yaml'
 import { loadEnv } from 'vite'
 
 /**
@@ -102,7 +102,9 @@ function loadAuthConfig(projectRoot) {
   try {
     parsed = yaml.load(fs.readFileSync(filePath, 'utf8'))
   } catch {
-    // No config file → fall back to defaults (still requires env credentials).
+    // No config file, or one without a document (js-yaml >= 5 throws for an
+    // empty or comment-only file) → fall back to defaults (still requires env
+    // credentials).
     return defaults
   }
 
