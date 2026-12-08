@@ -1,0 +1,24 @@
+{
+  "name": "@sfgrp/taxonpages-panel-gbif-taxon-page",
+  "version": "0.1.0",
+  "type": "module",
+  "private": false,
+  "author": {
+    "name": "SpeciesFileGroup"
+  },
+  "description": "A TaxonPages panel that links to its GBIF taxon page for a given taxon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpeciesFileGroup/taxonpages-extensions.git",
+    "directory": "panels/PanelGBIF"
+  },
+  "taxonpages": {
+    "type": "panel",
+    "entry": "./main.js"
+  },
+  "files": [
+    "main.js",
+    "PanelGBIF.vue"
+  ],
+  "license": "MIT"
+}

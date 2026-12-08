@@ -1,0 +1,26 @@
+{
+  "name": "@sfgrp/taxonpages-plugin-basic-auth",
+  "version": "0.1.0",
+  "type": "module",
+  "private": false,
+  "author": {
+    "name": "SpeciesFileGroup"
+  },
+  "description": "A TaxonPages plugin that protects the site with HTTP Basic authentication",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpeciesFileGroup/taxonpages-extensions.git",
+    "directory": "plugins/basic-auth"
+  },
+  "taxonpages": {
+    "type": "plugin",
+    "entry": "./plugin.js"
+  },
+  "files": [
+    "plugin.js"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

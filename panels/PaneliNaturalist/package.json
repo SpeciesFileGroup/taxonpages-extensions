@@ -1,0 +1,29 @@
+{
+  "name": "@sfgrp/taxonpages-panel-inaturalist",
+  "version": "1.0.0",
+  "type": "module",
+  "private": false,
+  "author": {
+    "name": "SpeciesFileGroup"
+  },
+  "description": "A TaxonPages panel that displays iNaturalist observations for a given taxon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpeciesFileGroup/taxonpages-extensions.git",
+    "directory": "panels/PaneliNaturalist"
+  },
+  "taxonpages": {
+    "type": "panel",
+    "entry": "./main.js",
+    "setupSchema": "./setup.schema.json"
+  },
+  "files": [
+    "main.js",
+    "PaneliNaturalist.vue",
+    "components",
+    "constants",
+    "utils",
+    "setup.schema.json"
+  ],
+  "license": "MIT"
+}

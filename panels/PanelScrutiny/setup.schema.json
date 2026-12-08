@@ -1,0 +1,10 @@
+{
+  "label": "Scrutiny",
+  "fields": {
+    "scrutinyTermId": {
+      "type": "number",
+      "label": "Scrutiny term ID",
+      "description": "ID of the controlled vocabulary term of scrutinies in the TaxonWorks project. Without it the panel shows nothing"
+    }
+  }
+}

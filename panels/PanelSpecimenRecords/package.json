@@ -1,0 +1,25 @@
+{
+  "name": "@sfgrp/taxonpages-panel-specimen-records",
+  "version": "0.1.0",
+  "type": "module",
+  "private": false,
+  "author": {
+    "name": "SpeciesFileGroup"
+  },
+  "description": "A TaxonPages panel that displays specimen records for a given taxon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpeciesFileGroup/taxonpages-extensions.git",
+    "directory": "panels/PanelSpecimenRecords"
+  },
+  "taxonpages": {
+    "type": "panel",
+    "entry": "./main.js"
+  },
+  "files": [
+    "main.js",
+    "PanelSpecimenRecords.vue",
+    "offline.js"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@sfgrp/taxonpages-panel-scrutiny",
+  "version": "1.0.0",
+  "type": "module",
+  "private": false,
+  "author": {
+    "name": "SpeciesFileGroup"
+  },
+  "description": "A TaxonPages panel that displays scrutiny entries for a given taxon.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpeciesFileGroup/taxonpages-extensions.git",
+    "directory": "panels/PanelScrutiny"
+  },
+  "taxonpages": {
+    "type": "panel",
+    "entry": "./main.js"
+  },
+  "files": [
+    "main.js",
+    "PanelScrutiny.vue",
+    "setup.schema.json",
+    "offline.js"
+  ],
+  "license": "MIT"
+}

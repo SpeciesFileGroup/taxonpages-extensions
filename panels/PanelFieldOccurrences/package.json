@@ -1,0 +1,26 @@
+{
+  "name": "@sfgrp/taxonpages-panel-field-occurrences",
+  "version": "0.1.0",
+  "type": "module",
+  "private": false,
+  "author": {
+    "name": "SpeciesFileGroup"
+  },
+  "description": "A TaxonPages panel that displays field occurrences for a given taxon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpeciesFileGroup/taxonpages-extensions.git",
+    "directory": "panels/PanelFieldOccurrences"
+  },
+  "taxonpages": {
+    "type": "panel",
+    "entry": "./main.js"
+  },
+  "files": [
+    "main.js",
+    "PanelFieldOccurrences.vue",
+    "components",
+    "offline.js"
+  ],
+  "license": "MIT"
+}

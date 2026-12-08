@@ -1,0 +1,25 @@
+{
+  "name": "@sfgrp/taxonpages-panel-etymology",
+  "version": "0.1.0",
+  "type": "module",
+  "private": false,
+  "author": {
+    "name": "SpeciesFileGroup"
+  },
+  "description": "A TaxonPages panel that displays etymology information for a given taxon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SpeciesFileGroup/taxonpages-extensions.git",
+    "directory": "panels/PanelEtymology"
+  },
+  "taxonpages": {
+    "type": "panel",
+    "entry": "./main.js"
+  },
+  "files": [
+    "main.js",
+    "PanelEtymology.vue",
+    "offline.js"
+  ],
+  "license": "MIT"
+}
