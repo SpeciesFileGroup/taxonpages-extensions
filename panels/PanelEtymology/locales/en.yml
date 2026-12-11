@@ -1,0 +1,12 @@
+panel:
+  etymology:
+    title: Gender, form, and etymology
+    etymology: 'Etymology:'
+    classification:
+      masculine: Masculine
+      feminine: Feminine
+      neuter: Neuter
+      adjective: Adjective
+      participle: Participle
+      noun_in_apposition: Noun in apposition
+      noun_in_genitive_case: Noun in genitive case

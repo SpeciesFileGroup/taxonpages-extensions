@@ -66,6 +66,27 @@ taxa_page:
 
 4. **Pagination** — Results are paginated according to the `perPage` setting.
 
+## Translations
+
+The panel's interface strings are translated with the TaxonPages i18n system
+(TaxonPages 0.8.0 or later). It ships an English catalog in `locales/en.yml`,
+which TaxonPages discovers and merges automatically. A string with no
+translation for the active locale falls back to the site's fallback locale
+(`i18n.fallback`, the default locale unless set).
+
+Every key lives under `panel.xeno_canto`. To change a string, or to add a language,
+define its keys in your site's `locales/<locale>.yml`, which takes precedence
+over the panel's own catalog:
+
+```yaml
+# locales/es.yml
+panel:
+  xeno_canto:
+    ...
+```
+
+See `locales/en.yml` for the full list of keys.
+
 ## Project structure
 
 ```
@@ -73,10 +94,11 @@ PanelXenocanto/
 ├── main.js                         # Panel entry point and registration
 ├── PanelXenocanto.vue              # Main panel component
 ├── setup.schema.json               # Setup editor configuration schema
-└── components/
-    ├── AudioPlayer.vue             # Audio playback with sonogram display
-    ├── AudioProgress.vue           # Interactive seek slider (keyboard accessible)
-    ├── AudioTime.vue               # Formatted time display (current / duration)
-    ├── ButtonPlay.vue              # Reusable play button
-    └── RecordInformation.vue       # Recording metadata display
+├── components/
+│   ├── AudioPlayer.vue             # Audio playback with sonogram display
+│   ├── AudioProgress.vue           # Interactive seek slider (keyboard accessible)
+│   ├── AudioTime.vue               # Formatted time display (current / duration)
+│   ├── ButtonPlay.vue              # Reusable play button
+│   └── RecordInformation.vue       # Recording metadata display
+└── locales/                        # Message catalog (en)
 ```

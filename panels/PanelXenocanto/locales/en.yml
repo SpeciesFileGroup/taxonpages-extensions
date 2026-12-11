@@ -1,0 +1,19 @@
+panel:
+  xeno_canto:
+    audio: Audio
+    taxon: Taxon
+    country: Country
+    locality: Locality
+    author: Author
+    license: License
+    page: Page
+    link: Link
+    cc_license: Creative Commons license
+    play_recording: Play recording
+    play: Play
+    pause: Pause
+    sonogram: Sonogram
+    audio_progress: Audio progress
+    audio_progress_value: '{current} of {duration} seconds'
+    location: Location
+    download: Download

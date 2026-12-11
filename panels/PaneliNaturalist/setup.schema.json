@@ -4,7 +4,8 @@
     "title": {
       "type": "string",
       "label": "Panel Title",
-      "default": "Observations"
+      "description": "Leave empty to use the default title, translated to the reader's language",
+      "translatable": true
     },
     "iconicTaxa": {
       "type": "select",

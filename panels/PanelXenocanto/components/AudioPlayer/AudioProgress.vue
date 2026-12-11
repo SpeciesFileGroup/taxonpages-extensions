@@ -2,11 +2,16 @@
   <div
     role="slider"
     tabindex="0"
-    :aria-label="'Audio progress'"
+    :aria-label="$t('panel.xeno_canto.audio_progress')"
     :aria-valuemin="0"
     :aria-valuemax="Math.floor(duration)"
     :aria-valuenow="Math.floor(current)"
-    :aria-valuetext="`${Math.floor(current)} of ${Math.floor(duration)} seconds`"
+    :aria-valuetext="
+      $t('panel.xeno_canto.audio_progress_value', {
+        current: Math.floor(current),
+        duration: Math.floor(duration)
+      })
+    "
     class="h-2 w-full bg-base-background cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
     @click="updateProgressBar"
     @keydown="handleKeydown"

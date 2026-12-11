@@ -1,6 +1,6 @@
 <template>
   <VCard v-if="taxon.etymology || adjective || classifications.length">
-    <VCardHeader> Gender, form, and etymology </VCardHeader>
+    <VCardHeader>{{ $t('panel.etymology.title') }}</VCardHeader>
     <VCardContent class="text-sm">
       <b
         v-html="humanTypeList"
@@ -16,7 +16,8 @@
 
       <template v-if="taxon.etymology">
         <hr class="my-4 border-base-border" />
-        Etymology: <span v-html="taxon.etymology" />
+        {{ $t('panel.etymology.etymology') }}
+        <span v-html="taxon.etymology" />
       </template>
     </VCardContent>
   </VCard>
@@ -24,23 +25,23 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { makeAPIRequest } from '@/utils'
-//import MarkdownIt from 'markdown-it'
 
 const SPECIES_GROUP = 'SpeciesGroup'
 const SPECIES_AND_INFRASPECIES = 'SpeciesAndInfraspecies'
 const NAMES_PROP = ['masculine_name', 'feminine_name', 'neuter_name']
 
 const TYPE_LIST = {
-  'TaxonNameClassification::Latinized::Gender::Masculine': 'Masculine',
-  'TaxonNameClassification::Latinized::Gender::Feminine': 'Feminine',
-  'TaxonNameClassification::Latinized::Gender::Neuter': 'Neuter',
-  'TaxonNameClassification::Latinized::PartOfSpeech::Adjective': 'Adjective',
-  'TaxonNameClassification::Latinized::PartOfSpeech::Participle': 'Participle',
+  'TaxonNameClassification::Latinized::Gender::Masculine': 'masculine',
+  'TaxonNameClassification::Latinized::Gender::Feminine': 'feminine',
+  'TaxonNameClassification::Latinized::Gender::Neuter': 'neuter',
+  'TaxonNameClassification::Latinized::PartOfSpeech::Adjective': 'adjective',
+  'TaxonNameClassification::Latinized::PartOfSpeech::Participle': 'participle',
   'TaxonNameClassification::Latinized::PartOfSpeech::NounInApposition':
-    'Noun in apposition',
+    'noun_in_apposition',
   'TaxonNameClassification::Latinized::PartOfSpeech::NounInGenitiveCase':
-    'Noun in genitive case'
+    'noun_in_genitive_case'
 }
 
 const props = defineProps({
@@ -50,7 +51,7 @@ const props = defineProps({
   }
 })
 
-//const md = new MarkdownIt({ html: true })
+const { t } = useI18n()
 
 const adjective = computed(() =>
   NAMES_PROP.map((key) => props.taxon[key])
@@ -72,6 +73,7 @@ const humanTypeList = computed(() => {
   return classifications.value
     .map((item) => TYPE_LIST[item.type])
     .filter(Boolean)
+    .map((key) => t(`panel.etymology.classification.${key}`))
     .join(', ')
 })
 

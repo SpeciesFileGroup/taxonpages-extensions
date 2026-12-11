@@ -18,7 +18,8 @@
   },
   "files": [
     "main.js",
-    "PanelGBIF.vue"
+    "PanelGBIF.vue",
+    "components"
   ],
   "license": "MIT"
 }

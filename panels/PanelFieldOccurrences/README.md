@@ -52,12 +52,34 @@ taxa_page:
 
 6. **Image viewer** — Clicking a thumbnail opens a full-screen viewer with next/previous navigation across all images of the selected occurrence.
 
+## Translations
+
+The panel's interface strings are translated with the TaxonPages i18n system
+(TaxonPages 0.8.0 or later). It ships an English catalog in `locales/en.yml`,
+which TaxonPages discovers and merges automatically. A string with no
+translation for the active locale falls back to the site's fallback locale
+(`i18n.fallback`, the default locale unless set).
+
+Every key lives under `panel.field_occurrences`. To change a string, or to add a language,
+define its keys in your site's `locales/<locale>.yml`, which takes precedence
+over the panel's own catalog:
+
+```yaml
+# locales/es.yml
+panel:
+  field_occurrences:
+    ...
+```
+
+See `locales/en.yml` for the full list of keys.
+
 ## Project structure
 
 ```
 PanelFieldOccurrences/
 ├── main.js                           # Panel entry point and registration
 ├── PanelFieldOccurrences.vue         # Main panel component
-└── components/
-    └── ListOccurrences.vue           # Occurrence list with expand-all toggle and gallery
+├── components/
+│   └── ListOccurrences.vue           # Occurrence list with expand-all toggle and gallery
+└── locales/                          # Message catalog (en)
 ```

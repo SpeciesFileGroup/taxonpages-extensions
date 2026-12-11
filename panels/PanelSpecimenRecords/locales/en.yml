@@ -1,0 +1,7 @@
+panel:
+  specimen_records:
+    title: Specimen records
+    type_title: Type specimens
+    specimen_count: '{count} specimen | {count} specimens'
+    collector: 'Col. {name}'
+    show_all: '... Show all ... ({count})'

@@ -1,6 +1,6 @@
 <template>
   <VCard>
-    <VCardHeader>Field occurrences</VCardHeader>
+    <VCardHeader>{{ $t('panel.field_occurrences.title') }}</VCardHeader>
     <VCardContent :class="isLoading && 'min-h-[6rem]'">
       <VSpinner v-if="isLoading" />
       <ul>
@@ -33,7 +33,9 @@
             <IconPlusCircle class="h-5 w-5" />
           </div>
           <span @click="() => (showAll = true)"
-            >... Show all ... ({{ list.length }})</span
+            >{{
+              $t('panel.field_occurrences.show_all', { count: list.length })
+            }}</span
           >
         </li>
       </ul>

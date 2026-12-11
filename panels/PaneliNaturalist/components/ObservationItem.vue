@@ -37,6 +37,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   OBSERVATION_ASPECT_CLASS,
   COUNT_CLASS
@@ -59,6 +60,8 @@ const props = defineProps({
   }
 })
 
+const { t } = useI18n()
+
 const index = ref(0)
 const isViewerVisible = ref(false)
 
@@ -74,7 +77,9 @@ const images = computed(() =>
 
 const altImage = computed(() => {
   const { attribution } = images.value[0]
-  const text = `(iNaturalist observation ${props.observation.id})`
+  const text = t('panel.inaturalist.observation_alt', {
+    id: props.observation.id
+  })
 
   return [props.observation.taxon, attribution.label, text]
     .filter(Boolean)

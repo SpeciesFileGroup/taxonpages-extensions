@@ -1,6 +1,6 @@
 <template>
   <VCard>
-    <VCardHeader>{{ title }}</VCardHeader>
+    <VCardHeader>{{ panelTitle }}</VCardHeader>
     <VCardContent class="min-h-[6rem]">
       <ClientOnly>
         <VSpinner v-if="isLoading" />
@@ -10,7 +10,7 @@
         v-if="!isLoading && !observations.length"
         class="text-xl text-center my-8 w-full"
       >
-        No records found.
+        {{ $t('common.no_records') }}
       </div>
 
       <div :class="gridClass">
@@ -44,6 +44,7 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ObservationItem from './components/ObservationItem.vue'
 import { makeObservation } from './utils'
 import { COLS_MOBILE, COLS_DESKTOP } from './constants/gridColumns.js'
@@ -51,7 +52,7 @@ import { COLS_MOBILE, COLS_DESKTOP } from './constants/gridColumns.js'
 const props = defineProps({
   title: {
     type: String,
-    default: 'Observations'
+    default: undefined
   },
 
   iconicTaxa: {
@@ -133,6 +134,10 @@ const props = defineProps({
     default: () => ({})
   }
 })
+
+const { t } = useI18n()
+
+const panelTitle = computed(() => props.title || t('panel.inaturalist.title'))
 
 const gridClass = computed(() => {
   const mobileValue = COLS_MOBILE[props.columnsMobile] || COLS_MOBILE[3]

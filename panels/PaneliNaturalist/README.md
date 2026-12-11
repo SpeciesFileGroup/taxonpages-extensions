@@ -73,7 +73,7 @@ bind:
 | Option           | Type    | Default          | Description                                                                                                                                                                                                                                                             |
 | ---------------- | ------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `iconicTaxa`     | Array   | `[]`             | Filter by taxonomic group. **Recommended** — without it, results may include unrelated observations. Options: `Actinopterygii`, `Amphibia`, `Animalia`, `Arachnida`, `Aves`, `Chromista`, `Fungi`, `Insecta`, `Mammalia`, `Mollusca`, `Plantae`, `Protozoa`, `Reptilia` |
-| `title`          | String  | `"Observations"` | Panel heading text                                                                                                                                                                                                                                                      |
+| `title`          | String  | `"Observations"`, translated | Panel heading text. Leave unset to use the translated default; it may also be a locale map (`{ en: …, es: … }`) |
 | `perPage`        | Number  | `60`             | Number of observations per page                                                                                                                                                                                                                                         |
 | `qualityGrade`   | String  | `"research"`     | Observation quality filter (see below)                                                                                                                                                                                                                                  |
 | `thumbnailSize`  | String  | `"small"`        | Image size: `small` (square) or `medium` (3:2 ratio)                                                                                                                                                                                                                    |
@@ -114,6 +114,27 @@ See the [iNaturalist API documentation](https://api.inaturalist.org/v1/docs/#!/O
 
 4. **Pagination** — Results are paginated according to the `perPage` setting.
 
+## Translations
+
+The panel's interface strings are translated with the TaxonPages i18n system
+(TaxonPages 0.8.0 or later). It ships an English catalog in `locales/en.yml`,
+which TaxonPages discovers and merges automatically. A string with no
+translation for the active locale falls back to the site's fallback locale
+(`i18n.fallback`, the default locale unless set).
+
+Every key lives under `panel.inaturalist`. To change a string, or to add a language,
+define its keys in your site's `locales/<locale>.yml`, which takes precedence
+over the panel's own catalog:
+
+```yaml
+# locales/es.yml
+panel:
+  inaturalist:
+    ...
+```
+
+See `locales/en.yml` for the full list of keys.
+
 ## Project structure
 
 ```
@@ -127,7 +148,8 @@ PaneliNaturalist/
 │   ├── gridColumns.js              # Tailwind grid column class mappings
 │   ├── imageSize.js                # iNaturalist image size mappings
 │   └── observationStyle.js         # Thumbnail aspect ratio and badge styles
-└── utils/
-    ├── index.js                    # Utils barrel export
-    └── makeObservation.js          # API response transformer
+├── utils/
+│   ├── index.js                    # Utils barrel export
+│   └── makeObservation.js          # API response transformer
+└── locales/                        # Message catalog (en)
 ```

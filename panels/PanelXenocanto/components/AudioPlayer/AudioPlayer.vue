@@ -5,7 +5,7 @@
         v-if="!isPlaying"
         class="rounded-full px-6 py-6 w-8 h-8"
         primary
-        aria-label="Play"
+        :aria-label="$t('panel.xeno_canto.play')"
         @click="play"
       >
         <svg
@@ -28,7 +28,7 @@
         v-else
         class="rounded-full px-6 py-6 w-8 h-8"
         primary
-        aria-label="Pause"
+        :aria-label="$t('panel.xeno_canto.pause')"
         @click="stop"
       >
         <svg
@@ -56,7 +56,7 @@
     <div class="flex flex-col justify-between">
       <img
         :src="record.sono.small"
-        alt="Sonogram"
+        :alt="$t('panel.xeno_canto.sonogram')"
       />
       <AudioProgress
         :current="currentTime"

@@ -23,7 +23,12 @@
     "components",
     "constants",
     "utils",
-    "setup.schema.json"
+    "setup.schema.json",
+    "locales"
   ],
+  "peerDependencies": {
+    "@sfgrp/taxonpages": ">=0.8.0",
+    "vue-i18n": "^11.0.0"
+  },
   "license": "MIT"
 }

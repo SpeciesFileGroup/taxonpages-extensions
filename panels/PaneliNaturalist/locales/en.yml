@@ -1,0 +1,4 @@
+panel:
+  inaturalist:
+    title: Observations
+    observation_alt: '(iNaturalist observation {id})'

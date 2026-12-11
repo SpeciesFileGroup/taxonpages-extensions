@@ -55,10 +55,32 @@ taxa_page:
 
 5. **Visibility** — The card is hidden entirely when the taxon has no etymology, no gendered names, and no Latinized classifications.
 
+## Translations
+
+The panel's interface strings are translated with the TaxonPages i18n system
+(TaxonPages 0.8.0 or later). It ships an English catalog in `locales/en.yml`,
+which TaxonPages discovers and merges automatically. A string with no
+translation for the active locale falls back to the site's fallback locale
+(`i18n.fallback`, the default locale unless set).
+
+Every key lives under `panel.etymology`. To change a string, or to add a language,
+define its keys in your site's `locales/<locale>.yml`, which takes precedence
+over the panel's own catalog:
+
+```yaml
+# locales/es.yml
+panel:
+  etymology:
+    ...
+```
+
+See `locales/en.yml` for the full list of keys.
+
 ## Project structure
 
 ```
 PanelEtymology/
 ├── main.js                # Panel entry point and registration
-└── PanelEtymology.vue     # Main panel component
+├── PanelEtymology.vue     # Main panel component
+└── locales/               # Message catalog (en)
 ```

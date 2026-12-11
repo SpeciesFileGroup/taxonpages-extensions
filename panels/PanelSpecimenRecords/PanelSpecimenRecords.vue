@@ -30,6 +30,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { makeAPIRequest } from '@/utils'
 import ListSpecimens from './components/ListSpecimens.vue'
 import ListTypeSpecimens from './components/ListTypeSpecimens.vue'
@@ -43,12 +44,22 @@ const props = defineProps({
   }
 })
 
+const { t } = useI18n()
+
 const currentIndex = ref(0)
 const currentImages = ref([])
 const isViewerVisible = ref(false)
 const isLoading = ref(false)
 
-const dwcRecords = ref([])
+const rawRecords = ref([])
+
+const dwcRecords = computed(() =>
+  rawRecords.value.map((d) => ({
+    ...d,
+    label: makeSpecimenLabel(d)
+  }))
+)
+
 const specimenRecords = computed(() =>
   dwcRecords.value.filter(
     (item) =>
@@ -88,10 +99,7 @@ function loadDwc() {
           item.associatedMedia = images
         }
       }
-      dwcRecords.value = data.map((d) => ({
-        ...d,
-        label: makeSpecimenLabel(d)
-      }))
+      rawRecords.value = data
     })
     .finally(() => {
       isLoading.value = false
@@ -137,11 +145,17 @@ function getDepositoryData(data) {
 function getCountAndSex({ individualCount, sex }) {
   return sex
     ? `${individualCount} ${sex}`
-    : `${individualCount} specimen${individualCount > 1 ? 's' : ''}`
+    : t(
+        'panel.specimen_records.specimen_count',
+        { count: individualCount },
+        Number(individualCount) || 0
+      )
 }
 
 function getCollector({ recordedBy }) {
-  return recordedBy ? `Col. ${recordedBy}` : ''
+  return recordedBy
+    ? t('panel.specimen_records.collector', { name: recordedBy })
+    : ''
 }
 
 function getCoordinates({ verbatimCoordinates }) {

@@ -22,7 +22,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { makeAPIRequest } from '@/utils'
 import ListOccurrences from './components/ListOccurrences.vue'
 
@@ -35,12 +36,21 @@ const props = defineProps({
   }
 })
 
+const { t } = useI18n()
+
 const currentIndex = ref(0)
 const currentImages = ref([])
 const isViewerVisible = ref(false)
 const isLoading = ref(false)
 
-const dwcRecords = ref([])
+const rawRecords = ref([])
+
+const dwcRecords = computed(() =>
+  rawRecords.value.map((d) => ({
+    ...d,
+    label: makeFieldOccurrenceLabel(d)
+  }))
+)
 
 function loadDwc() {
   isLoading.value = true
@@ -67,12 +77,9 @@ function loadDwc() {
           item.associatedMedia = images
         }
       }
-      dwcRecords.value = data
-        .filter((item) => item.dwc_occurrence_object_type === 'FieldOccurrence')
-        .map((d) => ({
-          ...d,
-          label: makeFieldOccurrenceLabel(d)
-        }))
+      rawRecords.value = data.filter(
+        (item) => item.dwc_occurrence_object_type === 'FieldOccurrence'
+      )
     })
     .finally(() => {
       isLoading.value = false
@@ -106,11 +113,17 @@ function makeFieldOccurrenceLabel(item) {
 function getCountAndSex({ individualCount, sex }) {
   return sex
     ? `${individualCount} ${sex}`
-    : `${individualCount} occurrence${individualCount > 1 ? 's' : ''}`
+    : t(
+        'panel.field_occurrences.occurrence_count',
+        { count: individualCount },
+        Number(individualCount) || 0
+      )
 }
 
 function getCollector({ recordedBy }) {
-  return recordedBy ? `Col. ${recordedBy}` : ''
+  return recordedBy
+    ? t('panel.field_occurrences.collector', { name: recordedBy })
+    : ''
 }
 
 function getCoordinates({ verbatimCoordinates }) {

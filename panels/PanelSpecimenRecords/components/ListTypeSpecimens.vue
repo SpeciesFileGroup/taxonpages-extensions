@@ -1,6 +1,6 @@
 <template>
   <VCard>
-    <VCardHeader>Type specimens</VCardHeader>
+    <VCardHeader>{{ $t('panel.specimen_records.type_title') }}</VCardHeader>
     <VCardContent :class="isLoading && 'min-h-[6rem]'">
       <VSpinner v-if="isLoading" />
       <ul>
@@ -33,7 +33,9 @@
             <IconPlusCircle class="h-5 w-5" />
           </div>
           <span @click="() => (showAll = true)"
-            >... Show all ... ({{ list.length }})</span
+            >{{
+              $t('panel.specimen_records.show_all', { count: list.length })
+            }}</span
           >
         </li>
       </ul>

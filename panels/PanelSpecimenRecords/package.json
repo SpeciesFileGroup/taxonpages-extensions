@@ -19,7 +19,13 @@
   "files": [
     "main.js",
     "PanelSpecimenRecords.vue",
-    "offline.js"
+    "offline.js",
+    "components",
+    "locales"
   ],
+  "peerDependencies": {
+    "@sfgrp/taxonpages": ">=0.8.0",
+    "vue-i18n": "^11.0.0"
+  },
   "license": "MIT"
 }

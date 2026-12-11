@@ -2,7 +2,7 @@
   <VButton
     class="rounded-full"
     primary
-    aria-label="Play recording"
+    :aria-label="$t('panel.xeno_canto.play_recording')"
   >
     <svg
       xmlns="http://www.w3.org/2000/svg"

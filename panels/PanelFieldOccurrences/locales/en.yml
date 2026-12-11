@@ -1,0 +1,6 @@
+panel:
+  field_occurrences:
+    title: Field occurrences
+    occurrence_count: '{count} occurrence | {count} occurrences'
+    collector: 'Col. {name}'
+    show_all: '... Show all ... ({count})'

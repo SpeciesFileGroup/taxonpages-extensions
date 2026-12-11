@@ -1,6 +1,6 @@
 <template>
   <VCard v-if="scrutinies.length">
-    <VCardHeader>Scrutiny</VCardHeader>
+    <VCardHeader>{{ $t('panel.scrutiny.title') }}</VCardHeader>
     <VCardContent>
       <ul class="text-sm">
         <li v-for="item in scrutinies">
@@ -15,7 +15,7 @@
             v-if="item.updated_at"
             class="text-xs text-gray-500"
           >
-            ({{ formatDate(item.updated_at) }})
+            ({{ $d(new Date(item.updated_at), 'long') }})
           </span>
         </li>
       </ul>
@@ -33,7 +33,6 @@ const props = defineProps({
     required: true
   },
 
-  // The controlled vocabulary term of scrutinies in the TaxonWorks project.
   scrutinyTermId: {
     type: [Number, String],
     default: undefined
@@ -57,14 +56,6 @@ onMounted(() => {
       scrutinies.value.forEach((scrutiny) => getCitationsFor(scrutiny))
     })
 })
-
-function formatDate(date) {
-  return new Date(date).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
 
 function getCitationsFor(scrutiny) {
   const payload = {

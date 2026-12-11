@@ -12,7 +12,7 @@
         <div class="text-sm">{{ record.rec }}</div>
       </div>
       <div>
-        <b class="text-sm block">Location</b>
+        <b class="text-sm block">{{ $t('panel.xeno_canto.location') }}</b>
         <span class="text-sm">{{ record.cnt }}, {{ record.loc }}</span>
       </div>
     </div>
@@ -22,7 +22,7 @@
         primary
         @click="downloadFile"
       >
-        Download
+        {{ $t('panel.xeno_canto.download') }}
       </VButton>
     </div>
   </div>

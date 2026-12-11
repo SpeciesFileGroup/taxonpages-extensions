@@ -56,13 +56,35 @@ taxa_page:
 
 7. **Image viewer** — Clicking a thumbnail opens a full-screen viewer with next/previous navigation across all images of the selected specimen.
 
+## Translations
+
+The panel's interface strings are translated with the TaxonPages i18n system
+(TaxonPages 0.8.0 or later). It ships an English catalog in `locales/en.yml`,
+which TaxonPages discovers and merges automatically. A string with no
+translation for the active locale falls back to the site's fallback locale
+(`i18n.fallback`, the default locale unless set).
+
+Every key lives under `panel.specimen_records`. To change a string, or to add a language,
+define its keys in your site's `locales/<locale>.yml`, which takes precedence
+over the panel's own catalog:
+
+```yaml
+# locales/es.yml
+panel:
+  specimen_records:
+    ...
+```
+
+See `locales/en.yml` for the full list of keys.
+
 ## Project structure
 
 ```
 PanelSpecimenRecords/
 ├── main.js                           # Panel entry point and registration
 ├── PanelSpecimenRecords.vue          # Main panel component
-└── components/
-    ├── ListSpecimens.vue             # Non-type specimen list with gallery
-    └── ListTypeSpecimens.vue         # Type specimen list with gallery
+├── components/
+│   ├── ListSpecimens.vue             # Non-type specimen list with gallery
+│   └── ListTypeSpecimens.vue         # Type specimen list with gallery
+└── locales/                          # Message catalog (en)
 ```

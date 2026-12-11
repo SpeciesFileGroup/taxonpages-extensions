@@ -15,7 +15,7 @@
         v-if="!isLoading && !list.length"
         class="text-xl text-center my-8"
       >
-        No records found.
+        {{ $t('common.no_records') }}
       </div>
 
       <template v-if="!isLoading && list.length">
@@ -30,13 +30,27 @@
         <VTable class="my-4 overflow-x-auto">
           <VTableHeader>
             <VTableHeaderRow>
-              <VTableHeaderCell class="w-2">Audio</VTableHeaderCell>
-              <VTableHeaderCell class="w-2">Taxon</VTableHeaderCell>
-              <VTableHeaderCell class="w-12">Country</VTableHeaderCell>
-              <VTableHeaderCell>Locality</VTableHeaderCell>
-              <VTableHeaderCell>Author</VTableHeaderCell>
-              <VTableHeaderCell class="w-24">License</VTableHeaderCell>
-              <VTableHeaderCell class="w-2">Page</VTableHeaderCell>
+              <VTableHeaderCell class="w-2">
+                {{ $t('panel.xeno_canto.audio') }}
+              </VTableHeaderCell>
+              <VTableHeaderCell class="w-2">
+                {{ $t('panel.xeno_canto.taxon') }}
+              </VTableHeaderCell>
+              <VTableHeaderCell class="w-12">
+                {{ $t('panel.xeno_canto.country') }}
+              </VTableHeaderCell>
+              <VTableHeaderCell>
+                {{ $t('panel.xeno_canto.locality') }}
+              </VTableHeaderCell>
+              <VTableHeaderCell>
+                {{ $t('panel.xeno_canto.author') }}
+              </VTableHeaderCell>
+              <VTableHeaderCell class="w-24">
+                {{ $t('panel.xeno_canto.license') }}
+              </VTableHeaderCell>
+              <VTableHeaderCell class="w-2">
+                {{ $t('panel.xeno_canto.page') }}
+              </VTableHeaderCell>
             </VTableHeaderRow>
           </VTableHeader>
           <VTableBody>
@@ -63,10 +77,10 @@
                   <img
                     v-if="isCreativeCommons(item.lic)"
                     :src="getCCLicenseFromUrl(item.lic)"
-                    alt="Creative Commons license"
+                    :alt="$t('panel.xeno_canto.cc_license')"
                   />
                   <span v-else>{{ item.lic }}</span>
-                  <span class="sr-only">(opens in new window)</span>
+                  <span class="sr-only">{{ $t('common.opens_new_window') }}</span>
                 </a>
               </VTableBodyCell>
               <VTableBodyCell>
@@ -75,8 +89,8 @@
                   target="_blank"
                   rel="noopener"
                 >
-                  Link
-                  <span class="sr-only">(opens in new window)</span>
+                  {{ $t('panel.xeno_canto.link') }}
+                  <span class="sr-only">{{ $t('common.opens_new_window') }}</span>
                 </a>
               </VTableBodyCell>
             </VTableBodyRow>
