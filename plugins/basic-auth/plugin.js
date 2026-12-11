@@ -23,6 +23,22 @@ export default function ({ projectRoot, logger }) {
   return {
     name: 'basic-auth',
 
+    // `context` ({ ssr, command }) comes from TaxonPages versions that pass it;
+    // with older ones it is undefined and nothing changes.
+    // A static build has no server to ask for credentials: the site still
+    // works, but unprotected, so say so instead of failing.
+    vite(viteConfig, context) {
+      if (context?.command === 'build' && !context.ssr && loadAuthConfig(projectRoot).enabled) {
+        logger.warn(
+          'Basic authentication needs a TaxonPages server. This static build will NOT be protected: ' +
+            'anyone can open it once it is published (e.g. on GitHub Pages). ' +
+            'Use `taxonpages build:ssr` and `taxonpages serve` to protect the site.'
+        )
+      }
+
+      return {}
+    },
+
     server(app) {
       const config = loadAuthConfig(projectRoot)
 

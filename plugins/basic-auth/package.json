@@ -14,7 +14,8 @@
   },
   "taxonpages": {
     "type": "plugin",
-    "entry": "./plugin.js"
+    "entry": "./plugin.js",
+    "runtime": "server"
   },
   "files": [
     "plugin.js"

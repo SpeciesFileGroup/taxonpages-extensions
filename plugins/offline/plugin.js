@@ -62,8 +62,16 @@ export default function offlinePlugin({ projectRoot, packageRoot, configuration,
   return {
     name: 'offline',
 
-    vite() {
+    // `context` ({ ssr, command }) comes from TaxonPages versions that pass it;
+    // with older ones it is undefined and nothing changes.
+    vite(viteConfig, context) {
       if (!config.enabled) return {}
+
+      // A static build would point the site at API_PREFIX, which nothing
+      // serves once the files are on a static host: every data request would
+      // fail. Stop the build instead. Thrown from Vite's config hook, since
+      // TaxonPages logs and ignores errors thrown by vite() itself.
+      const staticBuild = context?.command === 'build' && !context.ssr
 
       return {
         plugins: [
@@ -75,6 +83,14 @@ export default function offlinePlugin({ projectRoot, packageRoot, configuration,
             // config merge, and a configured ssr_url would keep server
             // renders on the remote API.
             config(viteConfig) {
+              if (staticBuild) {
+                throw new Error(
+                  '[offline] Offline mode needs a TaxonPages server and does not work in a static build: ' +
+                    `the site would request its data from ${API_PREFIX}, which a static host does not serve. ` +
+                    'Use `taxonpages build:ssr` and `taxonpages serve`, or set `offline.enabled: false` in config/offline.yml.'
+                )
+              }
+
               const env = viteConfig.define?.__APP_ENV__
               if (!env || typeof env !== 'object') return
 

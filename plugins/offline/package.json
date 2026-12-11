@@ -1,6 +1,6 @@
 {
   "name": "@sfgrp/taxonpages-plugin-offline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "private": false,
   "author": {
@@ -14,7 +14,8 @@
   },
   "taxonpages": {
     "type": "plugin",
-    "entry": "./plugin.js"
+    "entry": "./plugin.js",
+    "runtime": "server"
   },
   "files": [
     "plugin.js",
