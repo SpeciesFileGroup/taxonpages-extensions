@@ -1,0 +1,8 @@
+{
+  "id": "sfgrp",
+  "name": "TaxonPages Official",
+  "homepage": "https://github.com/SpeciesFileGroup/taxonpages-extensions",
+  "scope": "@sfgrp",
+  "branch": "main",
+  "directories": ["panels", "modules", "plugins"]
+}

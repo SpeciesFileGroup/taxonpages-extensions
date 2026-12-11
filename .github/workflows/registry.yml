@@ -1,0 +1,63 @@
+# Builds registry.json and deploys it to GitHub Pages.
+#
+# This workflow never publishes to npm: it has no npm token and only reads the
+# public registry. Packages are published by hand; the daily schedule picks up
+# a publish that happened after the last push.
+
+name: Registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'panels/**/package.json'
+      - 'modules/**/package.json'
+      - 'plugins/**/package.json'
+      - '**/setup.schema.json'
+      - 'registry.config.json'
+      - 'scripts/build-registry*.js'
+      - '.github/workflows/registry.yml'
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Queue runs instead of cancelling them, so a Pages deployment already in
+# progress is never interrupted.
+concurrency:
+  group: registry
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Test
+        run: node --test scripts/
+
+      - name: Build registry
+        run: node scripts/build-registry.js --out _site/registry.json
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
